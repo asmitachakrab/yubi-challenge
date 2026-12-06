@@ -85,6 +85,44 @@ customer-facing AI programs without coupling Yubi to a single voice vendor or a 
 
 ---
 
+## Implemented features
+
+Pramaan Yubi adds the following on top of the original Pramaan:
+
+**Verification engine**
+
+- Provider-agnostic ingest: Bolna, Vapi, Retell, generic webhook, JSONL.
+- Canonical `CallEnvelope` with content hashing; execution-id + content-hash idempotency; conflict quarantine.
+- Versioned JSON policy compiler with Zod validation, citation/severity checks and precompiled matchers.
+- Three policy packs, 25 rules: collections, outbound sales, and a generic voice-safety baseline.
+- Generic detectors: phrase set, regex, proximity, required disclosure, verification gate, conduct, opt-out pressure and pre-dial controls.
+- Unicode NFKC, zero-width removal, homoglyph folding, word-boundary matching, negation windows and quoted-speech handling.
+- 100% deterministic floor; risk scorer; optional semantic judge (Null or OpenAI-compatible) with timeout, JSON-schema validation, prompt-injection handling and degraded mode.
+- Quote grounding at the finding-store boundary; **zero ungrounded findings** in the 100k run.
+- Streaming auditor (`startCall` / `addTurn` / `finalize`) plus live monitor; stream/batch equivalence.
+- I1–I10 runtime invariants with a fail-closed benchmark.
+- Evidence chain binding content, transcript, findings, audit, policy and engine-config hashes; HMAC-SHA256 signature and verification.
+- Breaker epochs and monotonic sequence numbers; no post-pause dial.
+- Bounded queue, durable JSONL spool, audit ledger and explicit backpressure.
+
+**Scale and operations**
+
+- 100k fixed-seed benchmark: **9.3 s**, **10,810 calls/s**, **77,526 turns/s**, p99 **0.169 ms**, **0 ungrounded**, **0 invariant failures**.
+- `worker_threads` benchmark path; the committed artifact is a conservative single-worker run.
+- Docker lightweight demo target (`tsx` + `zod`, no Next build) and full console runner; digest-pinned base; one-command scripts and `make run`.
+- Prometheus `/api/v1/metrics`, health, invariant and policy endpoints.
+- File store for the demo; append-only JSONL evidence seam; documented Postgres/ClickHouse/Kafka remediation.
+
+**Interfaces and proof**
+
+- CLI: generate, audit, benchmark, redteam, demo, verify.
+- API v1: ingest, calls, turns, finalize, invariants, metrics, health, policies, reports, verify.
+- Console: Control Room, Live Monitor, Calls, Campaigns, Policies, Invariants, Scale, Reports.
+- **89 automated tests** across regression, invariants, property-based, adversarial and load suites.
+- Docs: `INVARIANTS`, `SCALE`, `ADVERSARIAL`, `DEMO`, `ARCHITECTURE`, `AI_AUDIT_LOG`.
+
+---
+
 ## Measured scale proof
 
 Measured on a single worker, on a laptop, with the deterministic judge disabled:
@@ -439,6 +477,17 @@ yubi-challenge/
 `src/core` has no Next.js, React, or provider-SDK imports. The UI is an evidence console, not the
 verification engine. The root-level `package.json` and lockfile mean an evaluator can run `npm ci` at
 the repository root without changing directories.
+
+---
+
+## Engineering evidence
+
+| Evaluation pillar | Evidence in this repository |
+|---|---|
+| **Correctness & system invariants (35%)** | I1–I10 runtime monitor; 89 tests including property-based grounding, determinism, idempotency, stream/batch and breaker tests; tamper detection; fail-closed judge; **0 ungrounded** and **0 invariant failures** in the 100k run |
+| **Software engineering rigor (25%)** | Pure core vs adapters vs CLI vs server; exact pins plus lockfiles; `npm ci`; Docker demo and full runner; CI; 89 tests; root-level package; architecture and invariant docs |
+| **Performance & quantitative depth (20%)** | 100k calls in **9.3 s**; **10,810 calls/s**; **77,526 turns/s**; p50/p95/p99 **0.059 / 0.120 / 0.169 ms**; 0 ungrounded; cost and 10× model in `docs/SCALE.md`; Docker run verified |
+| **Technical defense (20%)** | README, SUBMISSION, INVARIANTS, SCALE, ADVERSARIAL, DEMO, ARCHITECTURE, AI_AUDIT_LOG; policy swap; known misses printed; explicit trade-offs |
 
 ---
 
