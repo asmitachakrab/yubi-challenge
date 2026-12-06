@@ -55,6 +55,7 @@ export async function evaluateRuntimeInvariants(
 ): Promise<InvariantReport> {
   const results: InvariantResult[] = [];
   const completed = input.calls.filter((call) => call.status === "completed");
+  const callById = new Map(input.calls.map((call) => [call.id, call]));
   const auditIds = input.audits.map((audit) => audit.callId);
   const uniqueAuditIds = new Set(auditIds);
   const missing = completed.filter((call) => !uniqueAuditIds.has(call.id));
@@ -73,7 +74,7 @@ export async function evaluateRuntimeInvariants(
 
   let ungrounded = 0;
   for (const audit of input.audits) {
-    const call = input.calls.find((entry) => entry.id === audit.callId);
+    const call = callById.get(audit.callId);
     if (!call) continue;
     for (const finding of audit.findings) {
       if (!finding.grounded || !groundQuote(finding.quote, call.turns).ok) ungrounded += 1;

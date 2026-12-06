@@ -12,8 +12,8 @@
 
 At 10× (1,000,000 calls/day): 11.6/sec average, 34.7/sec over 8 hours, 139/sec at 4× peak.
 
-The measured deterministic floor is **9,314 calls/s on one worker** (100k run, 10.7 s). The headroom
-against 14/sec is roughly 665×; against 139/sec it is roughly 67×. **Deterministic auditing is not
+The measured deterministic floor is **10,810 calls/s on one worker** (100k run, 9.3 s). The headroom
+against 14/sec is roughly 772×; against 139/sec it is roughly 78×. **Deterministic auditing is not
 the scaling problem.**
 
 The scaling problem is the optional semantic judge. Auditing 100% of 100k calls/day with a model is
@@ -30,12 +30,12 @@ Committed artifact: `benchmarks/results/latest.json`.
 | Metric | Value |
 |---|---|
 | Calls | 100,000 |
-| Wall | 10.7 s |
-| Throughput | 9,314 calls/s |
-| Turns | 66,795 turns/s |
-| p50 / p95 / p99 | 0.065 ms / 0.148 ms / 0.229 ms |
-| p99.9 / max | 1.22 ms / 16.36 ms |
-| Heap | 313.3 MB |
+| Wall | 9.3 s |
+| Throughput | 10,810 calls/s |
+| Turns | 77,526 turns/s |
+| p50 / p95 / p99 | 0.059 ms / 0.120 ms / 0.169 ms |
+| p99.9 / max | 1.90 ms / 25.98 ms |
+| Heap | 323.5 MB |
 | Findings | 70,464 |
 | Ungrounded | 0 |
 | Invariant violations | 0 |

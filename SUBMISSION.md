@@ -36,7 +36,7 @@ I1 exactly-once audit; I2 grounded-only findings; I3 deterministic findings hash
 
 ## 6. Empirical Benchmarks & Performance Metrics
 
-100,000 fixed-seed calls, 8–20 turns, one worker, deterministic judge off: 10.7 s wall, 9,314 calls/s, 66,795 turns/s, p50 0.065 ms, p95 0.148 ms, p99 0.229 ms, p99.9 1.22 ms, max 16.36 ms, 313.3 MB heap, 70,464 findings, 0 ungrounded, 0 invariant violations. Environment: Node 24.16.0, Windows 11, i5-1135G7, 8 cores, 7.7 GB. Baseline: synthetic mixed corpus; labels only for family stats. Red-team 18/20, 2 known misses, 1 known false positive. Tests: 89.
+100,000 fixed-seed calls, 8–20 turns, one worker, deterministic judge off: 9.3 s wall, 10,810 calls/s, 77,526 turns/s, p50 0.059 ms, p95 0.120 ms, p99 0.169 ms, p99.9 1.90 ms, max 25.98 ms, 323.5 MB heap, 70,464 findings, 0 ungrounded, 0 invariant violations. Environment: Node 24.16.0, Windows 11, i5-1135G7, 8 cores, 7.7 GB. Baseline: synthetic mixed corpus; labels only for family stats. Red-team 18/20, 2 known misses, 1 known false positive. Tests: 89.
 
 ## 7. Trade-Off Analysis & Scalability Limits
 
@@ -44,7 +44,7 @@ I1 exactly-once audit; I2 grounded-only findings; I3 deterministic findings hash
 - In-process queue vs Kafka/SQS: the bounded queue proves backpressure; production maps to a broker + DLQ.
 - Deterministic recall vs semantic cost: 2% + high-risk, not 100% LLM.
 - HMAC vs asymmetric: HMAC for the pilot; KMS/Ed25519 for production.
-- 10×: 1M/day is ~12/sec average, 140/sec at 4× peak. Deterministic audit is ~9.3k calls/s/core, so one node still fits; the bottleneck becomes storage/query fan-out and judge budget. Remediate by sharding by campaign/agent, ClickHouse/Postgres, Kafka/SQS, read replicas, and a token-budgeted semantic queue.
+- 10×: 1M/day is ~12/sec average, 140/sec at 4× peak. Deterministic audit is ~10.8k calls/s/core, so one node still fits; the bottleneck becomes storage/query fan-out and judge budget. Remediate by sharding by campaign/agent, ClickHouse/Postgres, Kafka/SQS, read replicas, and a token-budgeted semantic queue.
 
 ## 8. AI Assistance Audit Log
 

@@ -51,7 +51,7 @@ Open `/invariants`.
 
 Open `/scale`.
 
-- 100,000 calls, 10.7 s, 9,314 calls/s, p99 0.229 ms, 0 ungrounded, 0 invariant failures.
+- 100,000 calls, 9.3 s, 10,810 calls/s, p99 0.169 ms, 0 ungrounded, 0 invariant failures.
 - Point at the family table and the red-team table.
 - Say: "100k/day is 1.16 calls/sec on average and 14/sec at 4× peak. Deterministic audit is not the
   bottleneck. The bottleneck is 100% LLM auditing, so the semantic layer is 2% plus high-risk, not
@@ -87,7 +87,7 @@ concern: the rules are data, the engine is generic."
 
 **"Why not LLM-audit every call?"**
 100k/day is 14 calls/sec at 4× peak. At a 20-second timeout that is ~280 concurrent judge calls,
-plus cost, plus rate limits. The deterministic floor is 9,314 calls/s on one worker and p99 under
+plus cost, plus rate limits. The deterministic floor is 10,810 calls/s on one worker and p99 under
 1 ms. We spend the model budget on the risky 2%, not on every clean call. The judge is additive and
 never replaces the floor.
 

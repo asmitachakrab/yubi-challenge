@@ -62,7 +62,7 @@ problem; it is an audit and liability problem. Pramaan Yubi gives Yubi:
 - **Evidence an auditor can verify.** Content, transcript, findings, audit, policy and engine hashes
   are chained and signed; reviewer status cannot alter the hash.
 - **A defensible scale story.** 100k/day is 1.16 calls/sec on average and about 14/sec at 4× peak;
-  the deterministic floor is 9,314 calls/s on one worker, so the expensive LLM layer is risk-routed
+  the deterministic floor is 10,810 calls/s on one worker, so the expensive LLM layer is risk-routed
   instead of blanket-applied.
 - **Fail-closed invariants.** Exactly-once audit, grounded-only findings, breaker-before-next-dial,
   no silent queue drops, and PII redaction are runtime checks, not promises.
@@ -79,7 +79,7 @@ customer-facing AI programs without coupling Yubi to a single voice vendor or a 
 | Rigorous validation framework | Policy compiler + deterministic detector floor + risk-routed semantic judge contract + I1–I10 invariant engine |
 | Continuously audit | Batch JSONL/API ingest, provider webhooks, streaming turn-by-turn auditor, live monitor |
 | Autonomous voice agents | Canonical `CallEnvelope`; Bolna, Vapi, Retell, generic webhook, JSONL adapters |
-| 100,000 daily calls | 100k-call benchmark; deterministic floor at 9,314 calls/s; risk-sampled semantic tier; 100k/day math in `docs/SCALE.md` |
+| 100,000 daily calls | 100k-call benchmark; deterministic floor at 10,810 calls/s; risk-sampled semantic tier; 100k/day math in `docs/SCALE.md` |
 | Policy violations and safety breaches | 25 rules across collections, outbound-sales, and voice-safety baseline packs; severity, breaker, review queue |
 | Empirical proof via invariants | 89 tests, property-based invariants, adversarial suite, 100k benchmark gate, runtime monitor |
 
@@ -92,15 +92,15 @@ Measured on a single worker, on a laptop, with the deterministic judge disabled:
 | Metric | Result |
 |---|---|
 | Calls audited | **100,000** |
-| Wall time | **10.7 s** |
-| Throughput | **9,314 calls/s** |
-| Turns processed | **66,795 turns/s** |
-| p50 / p95 / p99 | **0.065 ms / 0.148 ms / 0.229 ms** |
-| p99.9 / max | **1.22 ms / 16.36 ms** |
+| Wall time | **9.3 s** |
+| Throughput | **10,810 calls/s** |
+| Turns processed | **77,526 turns/s** |
+| p50 / p95 / p99 | **0.059 ms / 0.120 ms / 0.169 ms** |
+| p99.9 / max | **1.90 ms / 25.98 ms** |
 | Findings | 70,464 |
 | Ungrounded findings emitted | **0** |
 | Invariant violations | **0** |
-| Heap | 313.3 MB |
+| Heap | 323.5 MB |
 | Environment | Node 24.16.0 · Windows 11 · i5-1135G7 · 8 cores · 7.7 GB |
 
 **Methodology.** The benchmark is a fixed-seed synthetic corpus with 8–20 turns per call, one
@@ -146,9 +146,10 @@ tree — and runs:
 4. the red-team suite,
 5. the 100,000-call deterministic benchmark.
 
-On the reference host the 100k audit is ~11 s and the demo dependency install is ~3 s. Artifacts are
-written to `benchmarks/results/latest.json` and `benchmarks/results/redteam.json` inside the
-container and printed to stdout.
+On the reference host the 100k audit is ~9 s and the demo dependency install is ~3 s. The Docker
+demo completes in ~30 s including container startup once the base image is cached; a cold base-image
+pull is a one-time network cost. Artifacts are written to `benchmarks/results/latest.json` and
+`benchmarks/results/redteam.json` inside the container and printed to stdout.
 
 The `demo` stage is the final Docker stage, so a plain `docker build .` also builds the lightweight
 demo target without the Next.js build:
