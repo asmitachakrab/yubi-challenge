@@ -7,7 +7,7 @@ import { getCompiledPolicy } from "@/lib/policy";
 import { readDb } from "@/lib/store";
 
 export const metadata: Metadata = {
-  title: "Pramaan — voice-agent safety invariants",
+  title: "Pramaan Yubi — voice-agent safety invariants",
   description:
     "Provider-agnostic, continuous audit for AI voice agents: a deterministic floor, a risk-tiered semantic judge, and tamper-evident evidence.",
 };

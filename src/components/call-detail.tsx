@@ -156,7 +156,7 @@ export function CallDetail({ call, findings, campaign, contact, ruleTitles }: Pr
             <div className="mb-3 rounded-[6px] border border-[#e1ecee] bg-[#f6fafb] px-3 py-3">
               <audio ref={audioRef} src={call.recordingUrl} controls className="w-full" preload="metadata" />
               <p className="mt-1.5 text-[10px] text-[#7d9197]">
-                Audio is hosted by the provider and streamed. Pramaan does not copy or store it.
+                Audio is hosted by the provider and streamed. Pramaan Yubi does not copy or store it.
               </p>
             </div>
           ) : (

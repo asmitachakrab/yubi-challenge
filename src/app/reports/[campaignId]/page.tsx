@@ -73,7 +73,7 @@ export default async function ReportPage({
               </span>
               <div>
                 <div className="text-[14px] font-extrabold tracking-[-0.04em] text-[#12262c]">
-                  Pramaan
+                  Pramaan Yubi
                 </div>
                 <div className="font-mono text-[8px] uppercase tracking-[0.12em] text-[#7d9197]">
                   Compliance evidence report
@@ -283,7 +283,7 @@ export default async function ReportPage({
             </div>
             This report covers completed calls in the stated period. Pre-dial decisions are recorded
             separately in the gate log. The engine audits transcripts; it does not verify audio beyond
-            the transcript supplied by the telephony platform. Pramaan enforces a customer-authored
+            the transcript supplied by the telephony platform. Pramaan Yubi enforces a customer-authored
             policy and does not provide legal advice or certify regulatory compliance. Citations in
             the policy pack must be verified against primary sources.
           </div>

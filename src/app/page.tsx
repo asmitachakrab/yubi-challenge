@@ -58,7 +58,7 @@ export default async function DashboardPage() {
             <span className="times-italic text-[#0f7a8a]">provable.</span>
           </h1>
           <p>
-            Pramaan ingests calls from any voice provider, runs a deterministic invariant floor on
+            Pramaan Yubi ingests calls from any voice provider, runs a deterministic invariant floor on
             100% of them, and routes only the risky ones to an optional semantic judge. Every finding
             carries the clause, a grounded quote and a tamper-evident audit hash.
           </p>
@@ -156,7 +156,7 @@ export default async function DashboardPage() {
             <p className="simple-eyebrow">Verification flow</p>
             <h2>One path from ingest to evidence</h2>
             <p className="simple-section-copy">
-              Any provider streams turns; Pramaan normalises them, runs the deterministic floor, and
+              Any provider streams turns; Pramaan Yubi normalises them, runs the deterministic floor, and
               produces tamper-evident evidence. The model is additive, never the floor.
             </p>
           </div>

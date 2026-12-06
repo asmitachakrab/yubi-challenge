@@ -163,7 +163,7 @@ export function GateConsole({
             className="simple-field font-mono"
           />
           <p className="mt-1.5 text-[10px] text-[#7d9197]">
-            Used only for the dial request. Pramaan stores the masked number and a hash.
+            Used only for the dial request. Pramaan Yubi stores the masked number and a hash.
           </p>
         </div>
       </div>

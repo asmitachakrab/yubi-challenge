@@ -63,7 +63,7 @@ export function Brand() {
         <span className="brand-word">
           Pra<em>maan</em>
         </span>
-        <small>voice safety invariants</small>
+        <small>Yubi · voice safety invariants</small>
       </span>
     </Link>
   );
