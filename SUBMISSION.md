@@ -3,7 +3,7 @@ Candidate Name: Asmita Chakraborty
 Institution: VIT-AP University
 Roll Number: 23BCE7149
 Public GitHub Repository URL: https://github.com/asmitachakrab/yubi-challenge
-Frozen Target Git Commit SHA: 02600fe7131ae7e3a7cc3979a15f2d58eb1e7328
+Frozen Target Git Commit SHA: 29ce47ca75554aaf63fa9f78b442eec0da958686
 
 ## 1. Problem Definition
 
