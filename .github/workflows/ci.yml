@@ -20,4 +20,6 @@ jobs:
       - run: npm run build
       - run: npm run redteam
       - run: npm run bench -- --calls 5000 --workers 1 --out benchmarks/results/ci.json
-      - run: docker build -t pramaan:ci .
+      - run: docker build --target demo -t pramaan-demo:ci .
+      - run: docker run --rm pramaan-demo:ci npm run demo -- --calls 1000
+      - run: docker build -t pramaan-yubi:ci .

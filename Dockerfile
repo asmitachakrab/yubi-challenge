@@ -5,6 +5,34 @@ WORKDIR /app
 COPY package.json package-lock.json .npmrc ./
 RUN npm ci --omit=dev
 
+# Lightweight one-command proof target: deterministic engine + CLI only.
+# Only tsx + zod are installed; there is no Next.js build in this target.
+#   bash scripts/run.sh        (macOS/Linux)
+#   .\scripts\run.ps1          (Windows)
+#   make run
+FROM node:24.16.0-bookworm-slim@sha256:2c87ef9bd3c6a3bd4b472b4bec2ce9d16354b0c574f736c476489d09f560a203 AS demo-deps
+WORKDIR /app
+COPY demo-package.json ./package.json
+COPY demo-package-lock.json ./package-lock.json
+COPY .npmrc ./
+RUN npm ci --no-audit --no-fund
+
+FROM node:24.16.0-bookworm-slim@sha256:2c87ef9bd3c6a3bd4b472b4bec2ce9d16354b0c574f736c476489d09f560a203 AS demo
+WORKDIR /app
+ENV NODE_ENV=production
+COPY --from=demo-deps /app/node_modules ./node_modules
+COPY src/core ./src/core
+COPY src/adapters ./src/adapters
+COPY src/cli ./src/cli
+COPY policies ./policies
+COPY benchmarks ./benchmarks
+COPY tsconfig.json ./
+COPY demo-package.json ./package.json
+RUN mkdir -p /app/data /app/benchmarks/results \
+    && chown -R node:node /app/data /app/benchmarks
+USER node
+CMD ["npm", "run", "demo", "--", "--calls", "100000"]
+
 FROM node:24.16.0-bookworm-slim@sha256:2c87ef9bd3c6a3bd4b472b4bec2ce9d16354b0c574f736c476489d09f560a203 AS builder
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1

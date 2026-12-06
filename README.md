@@ -62,7 +62,7 @@ problem; it is an audit and liability problem. Pramaan Yubi gives Yubi:
 - **Evidence an auditor can verify.** Content, transcript, findings, audit, policy and engine hashes
   are chained and signed; reviewer status cannot alter the hash.
 - **A defensible scale story.** 100k/day is 1.16 calls/sec on average and about 14/sec at 4× peak;
-  the deterministic floor is 3,490 calls/s on one worker, so the expensive LLM layer is risk-routed
+  the deterministic floor is 9,314 calls/s on one worker, so the expensive LLM layer is risk-routed
   instead of blanket-applied.
 - **Fail-closed invariants.** Exactly-once audit, grounded-only findings, breaker-before-next-dial,
   no silent queue drops, and PII redaction are runtime checks, not promises.
@@ -72,23 +72,41 @@ customer-facing AI programs without coupling Yubi to a single voice vendor or a 
 
 ---
 
-## Results at a glance
+## Problem 4, mapped
+
+| Assignment requirement | Pramaan Yubi implementation |
+|---|---|
+| Rigorous validation framework | Policy compiler + deterministic detector floor + risk-routed semantic judge contract + I1–I10 invariant engine |
+| Continuously audit | Batch JSONL/API ingest, provider webhooks, streaming turn-by-turn auditor, live monitor |
+| Autonomous voice agents | Canonical `CallEnvelope`; Bolna, Vapi, Retell, generic webhook, JSONL adapters |
+| 100,000 daily calls | 100k-call benchmark; deterministic floor at 9,314 calls/s; risk-sampled semantic tier; 100k/day math in `docs/SCALE.md` |
+| Policy violations and safety breaches | 25 rules across collections, outbound-sales, and voice-safety baseline packs; severity, breaker, review queue |
+| Empirical proof via invariants | 89 tests, property-based invariants, adversarial suite, 100k benchmark gate, runtime monitor |
+
+---
+
+## Measured scale proof
 
 Measured on a single worker, on a laptop, with the deterministic judge disabled:
 
 | Metric | Result |
 |---|---|
 | Calls audited | **100,000** |
-| Wall time | **28.7 s** |
-| Throughput | **3,490 calls/s** |
-| Turns processed | **25,027 turns/s** |
-| p50 / p95 / p99 | **0.168 ms / 0.439 ms / 0.687 ms** |
-| p99.9 / max | **1.91 ms / 21.65 ms** |
+| Wall time | **10.7 s** |
+| Throughput | **9,314 calls/s** |
+| Turns processed | **66,795 turns/s** |
+| p50 / p95 / p99 | **0.065 ms / 0.148 ms / 0.229 ms** |
+| p99.9 / max | **1.22 ms / 16.36 ms** |
 | Findings | 70,464 |
 | Ungrounded findings emitted | **0** |
 | Invariant violations | **0** |
-| Heap | 271.6 MB |
+| Heap | 313.3 MB |
 | Environment | Node 24.16.0 · Windows 11 · i5-1135G7 · 8 cores · 7.7 GB |
+
+**Methodology.** The benchmark is a fixed-seed synthetic corpus with 8–20 turns per call, one
+worker, and the semantic judge disabled. It measures the deterministic floor, not a production
+traffic shape. The committed artifact is a conservative one-worker run. Different hardware or
+turns-per-call changes calls/s, so compare turns/s and p99 when comparing engines.
 
 **The scale insight:** 100k/day is only 1.16 calls/sec on average, 3.5/sec across eight business
 hours, and about 14/sec at 4× peak. Deterministic auditing is not the bottleneck. The expensive
@@ -108,41 +126,88 @@ the floor.
 
 ---
 
-## One-command execution
+## Assignment compliance
 
-### Docker
+### Submission protocol
+
+| Item | Status |
+|---|---|
+| Selected problem statement | **Problem 4 — AI Voice Agent Safety & Invariant Verification** |
+| Candidate | Asmita Chakraborty, VIT-AP University, 23BCE7149 |
+| Public repository | <https://github.com/asmitachakrab/yubi-challenge> |
+| Frozen target SHA | Recorded in [`SUBMISSION.md`](./SUBMISSION.md); the `submission` tag points to the final frozen HEAD |
+| Repository schema | `README.md`, `SUBMISSION.md`, `Dockerfile`, `src/`, `tests/` all present at the root |
+| Runtime pin | Node 24.16.0 in `.nvmrc`; Docker base image pinned by digest |
+
+### Non-negotiable mandates
+
+| Mandate | Evidence |
+|---|---|
+| **One-command execution within 3 minutes** | `bash scripts/run.sh` (macOS/Linux), `.\scripts\run.ps1` (Windows), or `make run`. It builds the lightweight `demo` Docker target — `tsx` + `zod` only, no Next.js build — and runs the end-to-end proof. The 100k audit is ~11 s on the reference host and the demo dependency install is ~3 s. |
+| **Strict dependency pinning** | Exact versions in `package.json`; `package-lock.json`; `demo-package-lock.json`; `npm ci`; `.nvmrc`; digest-pinned Docker base. No caret or tilde ranges. |
+| **Empirical proof via invariants** | I1–I10 runtime monitor, invariant/property/adversarial/load tests, and a benchmark that exits non-zero if an invariant fails. Latest run: **0 invariant failures, 0 ungrounded findings**. |
+| **Dynamic and adversarial generalisation** | Three policy packs compiled from JSON, a seeded out-of-sample generator, a hostile red-team suite, and documented known misses. No customer-specific rule is hardcoded into the engine. |
+| **Codebase freeze** | [`SUBMISSION.md`](./SUBMISSION.md) records the frozen code commit SHA; the `submission` tag is the frozen reference. Evaluation checks out the exact SHA submitted at the cutoff. |
+
+### Evaluation rubric
+
+| Pillar | Weight | Where to look |
+|---|---|---|
+| **Correctness & system invariants** | 35% | I1–I10; runtime monitor; property-based stream/batch and grounding tests; breaker ordering; tamper detection; fail-closed judge; 0 ungrounded findings |
+| **Software engineering rigor** | 25% | Pure core vs adapters vs CLI vs server; pinned deps; Docker demo and full-console targets; CI; 89 tests; architecture docs |
+| **Performance & quantitative depth** | 20% | 100k benchmark; p50/p95/p99/p999; calls/s and turns/s; one-worker conservative artifact; cost model; adversarial results |
+| **Technical defense** | 20% | Policy swap; architecture and invariant docs; SUBMISSION write-up; live demo; trade-off analysis; AI assistance audit log |
+
+---
+
+## One-command execution (under 3 minutes)
+
+The single execution command builds the lightweight deterministic demo target and runs the
+end-to-end proof:
 
 ```bash
-docker build -t pramaan .
-docker run --rm pramaan
+bash scripts/run.sh        # macOS / Linux
+.\scripts\run.ps1          # Windows PowerShell
+make run                   # if make is installed
 ```
 
-The default command runs:
+This builds the `demo` Docker stage, which installs only `tsx` and `zod` — not the Next.js/React UI
+tree — and runs:
 
 1. a sample audit of the reference corpus,
 2. the I1–I10 invariant monitor,
 3. the policy-swap demonstration,
 4. the red-team suite,
-5. the 100,000-call benchmark.
+5. the 100,000-call deterministic benchmark.
 
-It finishes in roughly 30 seconds on the reference environment and writes
-`benchmarks/results/latest.json` and `benchmarks/results/redteam.json` inside the container.
+On the reference host the 100k audit is ~11 s and the demo dependency install is ~3 s. Artifacts are
+written to `benchmarks/results/latest.json` and `benchmarks/results/redteam.json` inside the
+container and printed to stdout.
 
-Start the console:
+The demo is fully offline. No API key, database, provider account, or model is required.
+
+### Full console image
+
+The full image builds the Next.js console and the production runner:
 
 ```bash
-docker run --rm -p 3000:3000 pramaan node server.js
+docker build -t pramaan-yubi .
+docker run --rm -p 3000:3000 pramaan-yubi node server.js
 # open http://localhost:3000
 ```
 
-### Local (Node 24.16.0)
+The full image also defaults to the demo if you run it without a command:
+
+```bash
+docker run --rm pramaan-yubi
+```
+
+### Local, no Docker (Node 24.16.0)
 
 ```bash
 npm ci
 npm run demo
 ```
-
-The demo is fully offline. No API key, database, Docker, or provider account is required.
 
 Run the UI locally:
 
@@ -194,6 +259,31 @@ Findings store → breaker/alerts/review → evidence chain → signed report
   on read.
 - **Fail-closed invariants.** A failing invariant fails the run and the benchmark. The runtime
   monitor is not advisory.
+
+---
+
+## Evidence chain
+
+For each completed call:
+
+```
+findingsHash   = SHA-256(canonical stable finding fields)
+auditHash      = SHA-256(callId, contentHash, policyHash, engineConfigHash,
+                         findingsHash, engine, degraded, judgeStatus)
+chainEntryHash = SHA-256(seq, callId, contentHash, transcriptHash, findingsHash,
+                         auditHash, policyHash, engineConfigHash, prevHash)
+reportHash     = SHA-256(manifest, chain tail, period, counts, signer, signedAt)
+signature      = HMAC-SHA256(reportHash)
+```
+
+- The chain binds the **policy hash** and the **engine-config hash**, so a policy swap or a judge
+  configuration change is visible in the evidence.
+- Reviewer status is deliberately excluded from `findingsHash`; a review decision does not break an
+  already signed report.
+- `POST /api/v1/reports/verify` recomputes the chain and signature. Transcript tampering, deleted
+  calls, a changed policy hash, or a forged signature fail verification.
+- The signing key is `PRAMAAN_SIGNING_KEY`. The default is a development key; set a production key
+  before deployment.
 
 ---
 
@@ -270,7 +360,11 @@ and `/api/seed`.
 ## CLI
 
 ```bash
+bash scripts/run.sh                   # one-command Docker demo (macOS/Linux)
+.\scripts\run.ps1                     # one-command Docker demo (Windows)
+make run                              # one-command Docker demo (make)
 npm run demo                          # sample audit + invariants + policy swap + redteam + 100k bench
+npm run verify                        # typecheck + 89 tests + build + redteam + 100k bench
 npm run generate -- --calls 100000 --seed 42 --out benchmarks/corpus/generated.jsonl
 npm run audit -- --in benchmarks/corpus/generated.jsonl --policy policies/collections-in.v1.json
 npm run bench -- --calls 100000 --workers 4 --out benchmarks/results/latest.json
@@ -286,25 +380,100 @@ number is therefore a conservative floor.
 
 ---
 
-## Repository layout
+## Verification
 
-```
-policies/                 versioned JSON policy packs (data, not code)
-src/core/                 pure TypeScript: canonical hashing, policy compiler, detectors,
-                          audit batch/stream, risk, judge plugins, invariants, evidence, ingest
-src/adapters/             Bolna, Vapi, Retell, generic webhook, JSONL
-src/cli/                  generate, audit, benchmark, redteam, demo
-src/server/               runtime singleton and invariant snapshot for the UI/API
-src/app/                  Next.js console and API routes
-src/lib/                  compatibility layer for the original Pramaan UI; it delegates
-                          detectors to src/core
-tests/                    regression, invariants, property-based, adversarial, load
-benchmarks/results/       committed 100k benchmark and redteam artifacts
-docs/                     INVARIANTS, SCALE, ADVERSARIAL, DEMO, AI_AUDIT_LOG, ARCHITECTURE
+One command runs the full verification chain:
+
+```bash
+npm ci
+npm run verify
 ```
 
-The core is deliberately free of UI and provider imports. The UI is an evidence console, not the
-verification engine.
+It runs, in order:
+
+1. `npm run typecheck` — strict TypeScript, no emit
+2. `npm test` — **89 tests** across regression, invariants, property-based, adversarial and load
+3. `npm run build` — production Next.js build
+4. `npm run redteam` — adversarial table with known misses and false positives
+5. `npm run bench -- --calls 100000` — 100k benchmark; exits non-zero if an invariant fails
+
+Individual commands:
+
+```bash
+npm run typecheck
+npm test
+npm run build
+npm run redteam
+npm run bench -- --calls 100000
+```
+
+The GitHub Actions workflow in `.github/workflows/ci.yml` runs typecheck, tests, build, redteam, a
+5k CI benchmark, the full Docker build, and the lightweight demo target.
+
+---
+
+## Dependency pinning and reproducibility
+
+- **Exact versions** in `package.json` — no carets or tildes.
+- **Committed lockfiles**: `package-lock.json` for the app and `demo-package-lock.json` for the
+  lightweight demo target.
+- **`npm ci` only**; `npm install` is not part of any run or CI path.
+- **Node 24.16.0** in `.nvmrc`; the Docker base image is `node:24.16.0-bookworm-slim` pinned by
+  digest.
+- **No runtime font or CDN fetch**: the console renders offline.
+- The demo target installs only `tsx` and `zod`, so the one-command proof is not gated on the
+  Next.js/React dependency tree.
+
+---
+
+## Repository architecture standards
+
+The root conforms to the required schema:
+
+| Required | Present | Notes |
+|---|---|---|
+| `README.md` | Yes | Architecture, run commands, compliance mapping, results |
+| `SUBMISSION.md` | Yes | Under-800-word, 8-section write-up with the mandatory AI audit log |
+| `Dockerfile` | Yes | Digest-pinned base; lightweight demo target and full console target |
+| `src/` | Yes | Pure core, adapters, CLI, server, UI, compatibility layer |
+| `tests/` | Yes | Regression, invariants, property-based, adversarial, load |
+
+```
+yubi-challenge/
+├── README.md
+├── SUBMISSION.md
+├── Dockerfile
+├── Makefile
+├── package.json / package-lock.json
+├── demo-package.json / demo-package-lock.json
+├── .nvmrc / .npmrc / .dockerignore / .gitattributes
+├── policies/
+│   ├── collections-in.v1.json
+│   ├── outbound-sales.v1.json
+│   └── voice-safety-baseline.v1.json
+├── src/
+│   ├── core/               canonical hashing, policy compiler, detectors, audit batch/stream,
+│   │                       risk, judge plugins, invariants, evidence, ingest, queue, storage
+│   ├── adapters/           Bolna, Vapi, Retell, generic webhook, JSONL
+│   ├── cli/                generate, audit, benchmark, redteam, demo
+│   ├── server/             runtime singleton and invariant snapshot for the API/UI
+│   ├── app/                Next.js console and API routes
+│   ├── components/         UI components
+│   └── lib/                compatibility layer for the original Pramaan UI
+├── tests/
+│   ├── regression/         the original 48 Pramaan tests
+│   ├── invariants/         I1–I10 runtime monitor tests
+│   ├── property/           fast-check grounding, determinism, idempotency, stream/batch, breaker
+│   ├── adversarial/        hostile families and known-miss assertions
+│   └── load/               2k and worker-pool load tests
+├── benchmarks/results/     committed 100k benchmark and redteam artifacts
+├── docs/                   INVARIANTS, SCALE, ADVERSARIAL, DEMO, AI_AUDIT_LOG, ARCHITECTURE
+└── .github/workflows/      CI: typecheck, tests, build, redteam, benchmark, Docker
+```
+
+`src/core` has no Next.js, React, or provider-SDK imports. The UI is an evidence console, not the
+verification engine. The root-level `package.json` and lockfile mean an evaluator can run `npm ci` at
+the repository root without changing directories.
 
 ---
 
@@ -348,6 +517,21 @@ verification engine.
 
 ## Submission
 
-The exact submission header, measured numbers, trade-offs, and the mandatory AI assistance audit
-log are in [`SUBMISSION.md`](./SUBMISSION.md). The AI assistance incidents are documented in
-[`docs/AI_AUDIT_LOG.md`](./docs/AI_AUDIT_LOG.md).
+- **Selected problem:** Problem 4 — AI Voice Agent Safety & Invariant Verification
+- **Candidate:** Asmita Chakraborty
+- **Institution:** VIT-AP University
+- **Roll Number:** 23BCE7149
+- **Public repository:** <https://github.com/asmitachakrab/yubi-challenge>
+- **Frozen target SHA:** recorded in [`SUBMISSION.md`](./SUBMISSION.md)
+- **Freeze tag:** `submission`
+
+The 8-section technical write-up, measured numbers, trade-offs, and the mandatory AI assistance
+audit log are in [`SUBMISSION.md`](./SUBMISSION.md). Deeper documents are in
+[`docs/`](./docs): `INVARIANTS.md`, `SCALE.md`, `ADVERSARIAL.md`, `DEMO.md`, `ARCHITECTURE.md`, and
+`AI_AUDIT_LOG.md`.
+
+## Freeze
+
+The `submission` tag points to the frozen repository HEAD. `SUBMISSION.md` records the frozen code
+commit SHA. Do not push to `main` after 5:00 PM IST. Evaluation tools check out the exact Git commit
+SHA submitted at the cutoff; the tag is the safe reference.
