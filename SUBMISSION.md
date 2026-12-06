@@ -1,7 +1,7 @@
 Submission Header: Problem 4 – AI Voice Agent Safety & Invariant Verification
 Candidate Name: Asmita Chakraborty
 Institution & Roll Identifier: VIT-AP University | 23BCE7149
-GitHub Repository Link: https://github.com/udii05/yubi-challenge
+GitHub Repository Link: https://github.com/asmitachakrab/yubi-challenge
 Target Commit Hash: 740d0107054323fe4db7fb0d42c4efc177a8fe7d
 
 ## 1. Problem Definition

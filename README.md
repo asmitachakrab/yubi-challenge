@@ -5,7 +5,7 @@
 Problem 4 — AI Voice Agent Safety & Invariant Verification.
 
 Candidate: **Asmita Chakraborty** · VIT-AP University · 23BCE7149
-Repository: `https://github.com/udii05/yubi-challenge`
+Repository: `https://github.com/asmitachakrab/yubi-challenge.git`
 
 Pramaan ingests calls from any voice provider, runs a deterministic invariant floor on **100%** of
 them, and routes only risky or sampled calls to an optional semantic judge. Every finding is
@@ -14,6 +14,51 @@ grounded in a single agent turn. Every audit is bound into a hash-chained, signe
 > Pramaan enforces a customer-authored policy. It does not provide legal advice and does not
 > certify regulatory compliance. Every citation in a reference pack must be verified against the
 > primary source before use.
+
+---
+
+## Built on Pramaan
+
+Pramaan started as a compliance evidence layer for Bolna voice campaigns and **won a Top 50 place
+at the Symphony Bolna Hackathon**. The original Pramaan was a Bolna-specific collections-compliance
+app: it gated outbound calls before dialing, audited completed transcripts, grounded every finding
+in a verbatim agent quote, paused a campaign on a critical finding, and produced a hash-chained
+report a compliance officer could sign.
+
+Pramaan-Yubi keeps that evidence-first DNA and rebuilds it as the framework Problem 4 actually asks
+for:
+
+| Original Pramaan | Pramaan-Yubi |
+|---|---|
+| Bolna-specific | Provider-agnostic adapters: Bolna, Vapi, Retell, generic webhook, JSONL |
+| Collections rules in code | Versioned JSON policy packs compiled by a generic detector engine |
+| Post-call audit only | Streaming audit (`addTurn` / `finalize`) plus batch audit |
+| Example tests | I1–I10 runtime invariants, property-based tests, adversarial suite, 100k load proof |
+| 27-call pilot | 100,000-call deterministic benchmark with p99 under 1 ms |
+| LLM optional and uncalibrated | 100% deterministic floor + risk-tiered 2% semantic sample; judge failures degrade cleanly |
+| Bolna collections demo | Open framework that can point at any voice vendor and any policy pack |
+
+### Why this matters to Yubi
+
+Yubi operates regulated BFSI workflows at scale. A voice agent that threatens a borrower, discloses
+debt to a third party, promises guaranteed returns, or asks for an OTP is not a model-quality
+problem; it is an audit and liability problem. Pramaan-Yubi gives Yubi:
+
+- **100% coverage, not sampling.** Every completed call gets the deterministic floor.
+- **Vendor independence.** The same invariant layer audits Bolna, Vapi, Retell, or an in-house voice
+  stack.
+- **Policy agility.** Collections, outbound sales, and a generic safety baseline are data packs; a
+  new business line is a new pack, not an engine rewrite.
+- **Evidence an auditor can verify.** Content, transcript, findings, audit, policy and engine hashes
+  are chained and signed; reviewer status cannot alter the hash.
+- **A defensible scale story.** 100k/day is 1.16 calls/sec on average and about 14/sec at 4× peak;
+  the deterministic floor is 3,490 calls/s on one worker, so the expensive LLM layer is risk-routed
+  instead of blanket-applied.
+- **Fail-closed invariants.** Exactly-once audit, grounded-only findings, breaker-before-next-dial,
+  no silent queue drops, and PII redaction are runtime checks, not promises.
+
+The result is a reusable voice-agent safety layer that fits Yubi's lending, collections, and
+customer-facing AI programs without coupling Yubi to a single voice vendor or a single policy.
 
 ---
 
