@@ -22,4 +22,4 @@ jobs:
       - run: npm run bench -- --calls 5000 --workers 1 --out benchmarks/results/ci.json
       - run: docker build --target demo -t pramaan-demo:ci .
       - run: docker run --rm pramaan-demo:ci npm run demo -- --calls 1000
-      - run: docker build -t pramaan-yubi:ci .
+      - run: docker build --target runner -t pramaan-yubi:ci .

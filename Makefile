@@ -36,7 +36,7 @@ demo-image:
 	docker build --target demo -t pramaan-yubi-demo .
 
 docker:
-	docker build -t pramaan-yubi .
+	docker build --target runner -t pramaan-yubi .
 
 docker-demo:
 	docker run --rm pramaan-yubi

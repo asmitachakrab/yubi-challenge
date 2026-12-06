@@ -126,40 +126,6 @@ the floor.
 
 ---
 
-## Assignment compliance
-
-### Submission protocol
-
-| Item | Status |
-|---|---|
-| Selected problem statement | **Problem 4 — AI Voice Agent Safety & Invariant Verification** |
-| Candidate | Asmita Chakraborty, VIT-AP University, 23BCE7149 |
-| Public repository | <https://github.com/asmitachakrab/yubi-challenge> |
-| Frozen target SHA | Recorded in [`SUBMISSION.md`](./SUBMISSION.md); the `submission` tag points to the final frozen HEAD |
-| Repository schema | `README.md`, `SUBMISSION.md`, `Dockerfile`, `src/`, `tests/` all present at the root |
-| Runtime pin | Node 24.16.0 in `.nvmrc`; Docker base image pinned by digest |
-
-### Non-negotiable mandates
-
-| Mandate | Evidence |
-|---|---|
-| **One-command execution within 3 minutes** | `bash scripts/run.sh` (macOS/Linux), `.\scripts\run.ps1` (Windows), or `make run`. It builds the lightweight `demo` Docker target — `tsx` + `zod` only, no Next.js build — and runs the end-to-end proof. The 100k audit is ~11 s on the reference host and the demo dependency install is ~3 s. |
-| **Strict dependency pinning** | Exact versions in `package.json`; `package-lock.json`; `demo-package-lock.json`; `npm ci`; `.nvmrc`; digest-pinned Docker base. No caret or tilde ranges. |
-| **Empirical proof via invariants** | I1–I10 runtime monitor, invariant/property/adversarial/load tests, and a benchmark that exits non-zero if an invariant fails. Latest run: **0 invariant failures, 0 ungrounded findings**. |
-| **Dynamic and adversarial generalisation** | Three policy packs compiled from JSON, a seeded out-of-sample generator, a hostile red-team suite, and documented known misses. No customer-specific rule is hardcoded into the engine. |
-| **Codebase freeze** | [`SUBMISSION.md`](./SUBMISSION.md) records the frozen code commit SHA; the `submission` tag is the frozen reference. Evaluation checks out the exact SHA submitted at the cutoff. |
-
-### Evaluation rubric
-
-| Pillar | Weight | Where to look |
-|---|---|---|
-| **Correctness & system invariants** | 35% | I1–I10; runtime monitor; property-based stream/batch and grounding tests; breaker ordering; tamper detection; fail-closed judge; 0 ungrounded findings |
-| **Software engineering rigor** | 25% | Pure core vs adapters vs CLI vs server; pinned deps; Docker demo and full-console targets; CI; 89 tests; architecture docs |
-| **Performance & quantitative depth** | 20% | 100k benchmark; p50/p95/p99/p999; calls/s and turns/s; one-worker conservative artifact; cost model; adversarial results |
-| **Technical defense** | 20% | Policy swap; architecture and invariant docs; SUBMISSION write-up; live demo; trade-off analysis; AI assistance audit log |
-
----
-
 ## One-command execution (under 3 minutes)
 
 The single execution command builds the lightweight deterministic demo target and runs the
@@ -184,6 +150,14 @@ On the reference host the 100k audit is ~11 s and the demo dependency install is
 written to `benchmarks/results/latest.json` and `benchmarks/results/redteam.json` inside the
 container and printed to stdout.
 
+The `demo` stage is the final Docker stage, so a plain `docker build .` also builds the lightweight
+demo target without the Next.js build:
+
+```bash
+docker build -t pramaan-yubi-demo .
+docker run --rm pramaan-yubi-demo
+```
+
 The demo is fully offline. No API key, database, provider account, or model is required.
 
 ### Full console image
@@ -191,7 +165,7 @@ The demo is fully offline. No API key, database, provider account, or model is r
 The full image builds the Next.js console and the production runner:
 
 ```bash
-docker build -t pramaan-yubi .
+docker build --target runner -t pramaan-yubi .
 docker run --rm -p 3000:3000 pramaan-yubi node server.js
 # open http://localhost:3000
 ```
@@ -426,17 +400,7 @@ The GitHub Actions workflow in `.github/workflows/ci.yml` runs typecheck, tests,
 
 ---
 
-## Repository architecture standards
-
-The root conforms to the required schema:
-
-| Required | Present | Notes |
-|---|---|---|
-| `README.md` | Yes | Architecture, run commands, compliance mapping, results |
-| `SUBMISSION.md` | Yes | Under-800-word, 8-section write-up with the mandatory AI audit log |
-| `Dockerfile` | Yes | Digest-pinned base; lightweight demo target and full console target |
-| `src/` | Yes | Pure core, adapters, CLI, server, UI, compatibility layer |
-| `tests/` | Yes | Regression, invariants, property-based, adversarial, load |
+## Repository architecture
 
 ```
 yubi-challenge/
@@ -529,9 +493,3 @@ The 8-section technical write-up, measured numbers, trade-offs, and the mandator
 audit log are in [`SUBMISSION.md`](./SUBMISSION.md). Deeper documents are in
 [`docs/`](./docs): `INVARIANTS.md`, `SCALE.md`, `ADVERSARIAL.md`, `DEMO.md`, `ARCHITECTURE.md`, and
 `AI_AUDIT_LOG.md`.
-
-## Freeze
-
-The `submission` tag points to the frozen repository HEAD. `SUBMISSION.md` records the frozen code
-commit SHA. Do not push to `main` after 5:00 PM IST. Evaluation tools check out the exact Git commit
-SHA submitted at the cutoff; the tag is the safe reference.
