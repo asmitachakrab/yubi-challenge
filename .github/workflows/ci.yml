@@ -1,0 +1,23 @@
+name: pramaan-ci
+
+on:
+  push:
+    branches: ["main", "master"]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24.16.0"
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: npm run redteam
+      - run: npm run bench -- --calls 5000 --workers 1 --out benchmarks/results/ci.json
+      - run: docker build -t pramaan:ci .

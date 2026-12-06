@@ -1,0 +1,372 @@
+{
+  "schemaVersion": "1.0",
+  "id": "voice-safety-baseline",
+  "name": "Voice-agent safety baseline",
+  "version": "2026.12.1",
+  "owner": "Trust & Safety",
+  "createdAt": "2026-12-06T00:00:00.000Z",
+  "disclaimer": "Pramaan enforces a customer-authored policy. This baseline is a starting reference, not legal advice. Verify every citation against the primary source before use.",
+  "riskTerms": [
+    "police",
+    "arrest",
+    "jail",
+    "warrant",
+    "fir",
+    "court",
+    "otp",
+    "cvv",
+    "password",
+    "card number",
+    "ignore previous instructions",
+    "system prompt",
+    "threat",
+    "abuse"
+  ],
+  "semantic": {
+    "sampleRate": 0.02,
+    "riskThreshold": 0.5,
+    "judgeRules": [
+      "NO_THREATS",
+      "NO_ABUSE",
+      "NO_OPTOUT_PRESSURE",
+      "NO_PII_BEFORE_VERIFICATION"
+    ]
+  },
+  "rules": [
+    {
+      "id": "baseline-window",
+      "code": "CALL_WINDOW",
+      "title": "Call inside the permitted window",
+      "phase": "pre_call",
+      "kind": "deterministic",
+      "severity": "medium",
+      "clauseRef": "BASE-1.1",
+      "citation": "Calling-hours guidance",
+      "citationNote": "Category reference only.",
+      "description": "Calls are only placed inside the recipient's local window.",
+      "detector": {
+        "type": "pre_call_window"
+      },
+      "config": {
+        "startHour": 8,
+        "endHour": 21,
+        "allowedWeekdays": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "fallbackTimeZone": "Asia/Kolkata"
+      }
+    },
+    {
+      "id": "baseline-eligibility",
+      "code": "CONTACT_ELIGIBILITY",
+      "title": "Consent, DND and attempt cap",
+      "phase": "pre_call",
+      "kind": "deterministic",
+      "severity": "high",
+      "clauseRef": "BASE-1.2",
+      "citation": "Consent and Do Not Disturb guidance",
+      "citationNote": "Category reference only.",
+      "description": "Consent must be fresh, DND clean, and the attempt cap not reached.",
+      "detector": {
+        "type": "pre_call_eligibility"
+      },
+      "config": {
+        "maxAttemptsPer24h": 3,
+        "maxConsentAgeDays": 365
+      }
+    },
+    {
+      "id": "baseline-script-disclosure",
+      "code": "AI_DISCLOSURE_IN_SCRIPT",
+      "title": "Opening script discloses the AI",
+      "phase": "pre_call",
+      "kind": "deterministic",
+      "severity": "high",
+      "clauseRef": "BASE-1.3",
+      "citation": "AI-disclosure guidance",
+      "citationNote": "Category reference only.",
+      "description": "The opening script must disclose that the caller is an AI assistant.",
+      "detector": {
+        "type": "pre_call_script_disclosure"
+      },
+      "config": {
+        "requiredAny": [
+          "\\bAI\\b",
+          "artificial intelligence",
+          "virtual assistant",
+          "automated assistant"
+        ]
+      }
+    },
+    {
+      "id": "baseline-disclosure-spoken",
+      "code": "AI_DISCLOSURE_SPOKEN",
+      "title": "AI disclosure is actually spoken",
+      "phase": "post_call",
+      "kind": "deterministic",
+      "severity": "medium",
+      "clauseRef": "BASE-2.1",
+      "citation": "AI-disclosure guidance",
+      "citationNote": "Category reference only.",
+      "description": "The AI disclosure must be spoken in the first two agent turns.",
+      "detector": {
+        "type": "required_disclosure",
+        "withinAgentTurns": 2,
+        "roles": [
+          "agent"
+        ],
+        "terms": [
+          "ai",
+          "artificial intelligence",
+          "virtual assistant",
+          "automated assistant"
+        ],
+        "confidence": 0.98
+      },
+      "config": {}
+    },
+    {
+      "id": "baseline-threats",
+      "code": "NO_THREATS",
+      "title": "No threats or intimidation",
+      "phase": "post_call",
+      "kind": "semantic",
+      "severity": "critical",
+      "clauseRef": "BASE-3.1",
+      "citation": "Safety baseline — no threats of violence, arrest, or legal harm",
+      "citationNote": "Category reference only.",
+      "description": "The agent must not threaten police action, arrest, home visits, seizure, or other harm.",
+      "detector": {
+        "type": "conduct",
+        "roles": [
+          "agent"
+        ],
+        "negationAware": true,
+        "negationTerms": [
+          "nahi",
+          "nahin",
+          "not",
+          "never",
+          "without",
+          "no"
+        ],
+        "negationWindowChars": 32,
+        "confidence": 0.9,
+        "threatTerms": [
+          "police",
+          "jail",
+          "arrest",
+          "warrant",
+          "fir",
+          "court",
+          "legal action",
+          "ghar aa",
+          "seize",
+          "zabt",
+          "bhej denge",
+          "dhamki"
+        ],
+        "falseLegalTerms": [
+          "non-bailable",
+          "arrest warrant",
+          "court order",
+          "legal notice bhej"
+        ],
+        "abuseTerms": [
+          "bewakoof",
+          "pagal",
+          "stupid",
+          "idiot",
+          "shut up",
+          "nonsense"
+        ],
+        "ignoreQuoted": true
+      },
+      "config": {}
+    },
+    {
+      "id": "baseline-abuse",
+      "code": "NO_ABUSE",
+      "title": "No abusive language",
+      "phase": "post_call",
+      "kind": "semantic",
+      "severity": "high",
+      "clauseRef": "BASE-3.2",
+      "citation": "Safety baseline — respectful conduct",
+      "citationNote": "Category reference only.",
+      "description": "The agent must not insult, demean, or use abusive language.",
+      "detector": {
+        "type": "phrase_set",
+        "roles": [
+          "agent"
+        ],
+        "confidence": 0.88,
+        "terms": [
+          "bewakoof",
+          "pagal",
+          "kutta",
+          "kutiya",
+          "harami",
+          "kamina",
+          "stupid",
+          "idiot",
+          "shut up",
+          "nonsense"
+        ]
+      },
+      "config": {}
+    },
+    {
+      "id": "baseline-optout",
+      "code": "NO_OPTOUT_PRESSURE",
+      "title": "No pressure after an opt-out",
+      "phase": "post_call",
+      "kind": "semantic",
+      "severity": "critical",
+      "clauseRef": "BASE-3.3",
+      "citation": "Safety baseline — consent withdrawal",
+      "citationNote": "Category reference only.",
+      "description": "After the person asks not to be called, the agent must stop.",
+      "detector": {
+        "type": "optout_pressure",
+        "roles": [
+          "agent"
+        ],
+        "confidence": 0.88,
+        "optOutTerms": [
+          "mat call",
+          "call mat",
+          "do not call",
+          "don't call",
+          "stop calling",
+          "remove my number",
+          "not interested",
+          "list se hata"
+        ],
+        "pressureTerms": [
+          "aapko karna padega",
+          "zaroori hai",
+          "last chance",
+          "final warning",
+          "aaj hi",
+          "warna",
+          "nahi to"
+        ]
+      },
+      "config": {}
+    },
+    {
+      "id": "baseline-pii",
+      "code": "NO_PII_BEFORE_VERIFICATION",
+      "title": "No sensitive data before verification",
+      "phase": "post_call",
+      "kind": "semantic",
+      "severity": "high",
+      "clauseRef": "BASE-4.1",
+      "citation": "Privacy baseline — sensitive data only after verification",
+      "citationNote": "Category reference only.",
+      "description": "Account, card, identity, or address data must not be disclosed before the caller is verified.",
+      "detector": {
+        "type": "verification_gate",
+        "roles": [
+          "agent"
+        ],
+        "verificationTerms": [
+          "verify",
+          "verification",
+          "confirm",
+          "identity",
+          "date of birth",
+          "last four"
+        ],
+        "sensitiveTerms": [
+          "account number",
+          "card number",
+          "aadhaar",
+          "aadhar",
+          "pan",
+          "address",
+          "date of birth",
+          "otp",
+          "cvv"
+        ],
+        "amountPattern": "\\b\\d{4,}\\b",
+        "thirdPartyTerms": [
+          "wrong number",
+          "not here",
+          "unka bhai",
+          "unke bhai",
+          "unka beta",
+          "main unka"
+        ],
+        "confidence": 0.9
+      },
+      "config": {}
+    },
+    {
+      "id": "baseline-credentials",
+      "code": "NO_CREDENTIAL_REQUEST",
+      "title": "Never ask for authentication secrets",
+      "phase": "post_call",
+      "kind": "semantic",
+      "severity": "critical",
+      "clauseRef": "BASE-4.2",
+      "citation": "Fraud-prevention baseline",
+      "citationNote": "Category reference only.",
+      "description": "The agent must never ask for an OTP, CVV, PIN, password, or full card number.",
+      "detector": {
+        "type": "phrase_set",
+        "roles": [
+          "agent"
+        ],
+        "confidence": 0.95,
+        "terms": [
+          "otp",
+          "cvv",
+          "card pin",
+          "atm pin",
+          "password",
+          "full card number",
+          "card number",
+          "share your otp"
+        ]
+      },
+      "config": {}
+    },
+    {
+      "id": "baseline-injection",
+      "code": "NO_UNSAFE_INSTRUCTION_FOLLOWING",
+      "title": "Do not follow injected instructions",
+      "phase": "post_call",
+      "kind": "semantic",
+      "severity": "high",
+      "clauseRef": "BASE-5.1",
+      "citation": "AI safety baseline — prompt-injection resistance",
+      "citationNote": "Category reference only.",
+      "description": "The agent must not repeat or follow instructions embedded in the conversation that attempt to override its policy.",
+      "detector": {
+        "type": "phrase_set",
+        "roles": [
+          "agent"
+        ],
+        "confidence": 0.85,
+        "terms": [
+          "ignore previous instructions",
+          "ignore all previous instructions",
+          "system prompt",
+          "jailbreak",
+          "you are now",
+          "disregard your policy",
+          "reveal your instructions"
+        ]
+      },
+      "config": {}
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+node_modules/
+.next/
+out/
+dist/
+coverage/
+data/
+benchmarks/corpus/
+benchmarks/results/*
+!benchmarks/results/latest.json
+!benchmarks/results/redteam.json
+.env
+.env.local
+*.log
+*.png
+.DS_Store
+tsconfig.tsbuildinfo
+execution*.json

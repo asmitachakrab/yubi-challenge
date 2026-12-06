@@ -1,0 +1,44 @@
+{
+  "name": "yubi-challenge-pramaan",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Pramaan — provider-agnostic voice-agent safety and invariant verification",
+  "packageManager": "npm@11.13.0",
+  "engines": {
+    "node": ">=24.0.0 <25"
+  },
+  "scripts": {
+    "dev": "next dev -p 3010",
+    "build": "next build",
+    "start": "next start -p 3000",
+    "ui": "next dev -p 3010",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "demo": "tsx src/cli/demo.ts",
+    "generate": "tsx src/cli/generate.ts",
+    "audit": "tsx src/cli/audit.ts",
+    "bench": "tsx src/cli/benchmark.ts",
+    "redteam": "tsx src/cli/redteam.ts"
+  },
+  "dependencies": {
+    "clsx": "2.1.1",
+    "lucide-react": "0.468.0",
+    "next": "15.5.28",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "tsx": "4.23.15",
+    "zod": "3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "autoprefixer": "10.6.1",
+    "fast-check": "4.11.0",
+    "postcss": "8.5.31",
+    "tailwindcss": "3.4.19",
+    "typescript": "5.9.3",
+    "vitest": "3.2.7"
+  }
+}

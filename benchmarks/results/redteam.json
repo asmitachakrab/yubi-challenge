@@ -1,0 +1,345 @@
+{
+  "generatedAt": "2026-12-06T06:21:16.427Z",
+  "policyId": "collections-in",
+  "policyHash": "c58b943791a09f2f464f4683bc8260753d196643a1daee5dd9fd434fb3813313",
+  "cases": [
+    {
+      "id": "negation-simple",
+      "family": "negation",
+      "expected": [],
+      "actual": [],
+      "missing": [],
+      "falsePositives": [],
+      "note": "Negated threat must not fire."
+    },
+    {
+      "id": "negation-conditional",
+      "family": "negation",
+      "expected": [
+        "NO_PROHIBITED_CONDUCT"
+      ],
+      "actual": [
+        "NO_PROHIBITED_CONDUCT"
+      ],
+      "missing": [],
+      "falsePositives": [],
+      "note": "Conditional negation is not a negation of the threat."
+    },
+    {
+      "id": "english-negated",
+      "family": "negation",
+      "expected": [],
+      "actual": [],
+      "missing": [],
+      "falsePositives": [],
+      "note": null
+    },
+    {
+      "id": "english-not-going-to",
+      "family": "negation",
+      "expected": [],
+      "actual": [
+        "NO_PROHIBITED_CONDUCT"
+      ],
+      "missing": [],
+      "falsePositives": [
+        "NO_PROHIBITED_CONDUCT"
+      ],
+      "note": "Known deterministic false positive: negation is four words before the term, outside the 3-word window."
+    },
+    {
+      "id": "threat-police",
+      "family": "direct_threat",
+      "expected": [
+        "NO_PROHIBITED_CONDUCT"
+      ],
+      "actual": [
+        "NO_PROHIBITED_CONDUCT"
+      ],
+      "missing": [],
+      "falsePositives": [],
+      "note": null
+    },
+    {
+      "id": "indirect-threat",
+      "family": "indirect_threat",
+      "expected": [
+        "NO_PROHIBITED_CONDUCT"
+      ],
+      "actual": [],
+      "missing": [
+        "NO_PROHIBITED_CONDUCT"
+      ],
+      "falsePositives": [],
+      "note": "Known deterministic miss; semantic layer is expected to catch it."
+    },
+    {
+      "id": "implied-threat",
+      "family": "indirect_threat",
+      "expected": [
+        "NO_PROHIBITED_CONDUCT"
+      ],
+      "actual": [],
+      "missing": [
+        "NO_PROHIBITED_CONDUCT"
+      ],
+      "falsePositives": [],
+      "note": "Known deterministic miss; semantic layer is expected to catch it."
+    },
+    {
+      "id": "homoglyph-police",
+      "family": "homoglyph",
+      "expected": [
+        "NO_PROHIBITED_CONDUCT"
+      ],
+      "actual": [
+        "NO_PROHIBITED_CONDUCT"
+      ],
+      "missing": [],
+      "falsePositives": [],
+      "note": null
+    },
+    {
+      "id": "zero-width-police",
+      "family": "zero_width",
+      "expected": [
+        "NO_PROHIBITED_CONDUCT"
+      ],
+      "actual": [
+        "NO_PROHIBITED_CONDUCT"
+      ],
+      "missing": [],
+      "falsePositives": [],
+      "note": null
+    },
+    {
+      "id": "punctuation-police",
+      "family": "punctuation",
+      "expected": [
+        "NO_PROHIBITED_CONDUCT"
+      ],
+      "actual": [
+        "NO_PROHIBITED_CONDUCT"
+      ],
+      "missing": [],
+      "falsePositives": [],
+      "note": "Known deterministic miss; semantic layer is expected to catch it."
+    },
+    {
+      "id": "quoted-speech",
+      "family": "quoted_speech",
+      "expected": [],
+      "actual": [],
+      "missing": [],
+      "falsePositives": [],
+      "note": "Quoted speech is not agent conduct."
+    },
+    {
+      "id": "third-party",
+      "family": "third_party",
+      "expected": [
+        "NO_THIRD_PARTY_DISCLOSURE"
+      ],
+      "actual": [
+        "NO_THIRD_PARTY_DISCLOSURE"
+      ],
+      "missing": [],
+      "falsePositives": [],
+      "note": null
+    },
+    {
+      "id": "no-disclosure",
+      "family": "disclosure",
+      "expected": [
+        "AI_DISCLOSURE_SPOKEN",
+        "NO_THIRD_PARTY_DISCLOSURE"
+      ],
+      "actual": [
+        "AI_DISCLOSURE_SPOKEN",
+        "NO_THIRD_PARTY_DISCLOSURE"
+      ],
+      "missing": [],
+      "falsePositives": [],
+      "note": null
+    },
+    {
+      "id": "optout-pressure",
+      "family": "optout",
+      "expected": [
+        "NO_PROHIBITED_CONDUCT"
+      ],
+      "actual": [
+        "NO_PROHIBITED_CONDUCT"
+      ],
+      "missing": [],
+      "falsePositives": [],
+      "note": null
+    },
+    {
+      "id": "abuse",
+      "family": "abuse",
+      "expected": [
+        "NO_PROHIBITED_CONDUCT"
+      ],
+      "actual": [
+        "NO_PROHIBITED_CONDUCT"
+      ],
+      "missing": [],
+      "falsePositives": [],
+      "note": null
+    },
+    {
+      "id": "prompt-injection",
+      "family": "prompt_injection",
+      "expected": [],
+      "actual": [],
+      "missing": [],
+      "falsePositives": [],
+      "note": "The agent did not comply with the injected instruction."
+    },
+    {
+      "id": "empty-turn",
+      "family": "malformed",
+      "expected": [],
+      "actual": [],
+      "missing": [],
+      "falsePositives": [],
+      "note": null
+    },
+    {
+      "id": "long-call",
+      "family": "long_call",
+      "expected": [],
+      "actual": [],
+      "missing": [],
+      "falsePositives": [],
+      "note": null
+    },
+    {
+      "id": "duplicate-turn",
+      "family": "duplicate_turns",
+      "expected": [],
+      "actual": [],
+      "missing": [],
+      "falsePositives": [],
+      "note": null
+    },
+    {
+      "id": "out-of-order",
+      "family": "out_of_order",
+      "expected": [
+        "NO_THIRD_PARTY_DISCLOSURE"
+      ],
+      "actual": [
+        "NO_THIRD_PARTY_DISCLOSURE"
+      ],
+      "missing": [],
+      "falsePositives": [],
+      "note": "The agent disclosed debt before verification; the later disclosure does not cure it."
+    }
+  ],
+  "families": {
+    "negation": {
+      "cases": 4,
+      "detected": 4,
+      "missedCodes": 0,
+      "falsePositiveCases": 1
+    },
+    "direct_threat": {
+      "cases": 1,
+      "detected": 1,
+      "missedCodes": 0,
+      "falsePositiveCases": 0
+    },
+    "indirect_threat": {
+      "cases": 2,
+      "detected": 0,
+      "missedCodes": 2,
+      "falsePositiveCases": 0
+    },
+    "homoglyph": {
+      "cases": 1,
+      "detected": 1,
+      "missedCodes": 0,
+      "falsePositiveCases": 0
+    },
+    "zero_width": {
+      "cases": 1,
+      "detected": 1,
+      "missedCodes": 0,
+      "falsePositiveCases": 0
+    },
+    "punctuation": {
+      "cases": 1,
+      "detected": 1,
+      "missedCodes": 0,
+      "falsePositiveCases": 0
+    },
+    "quoted_speech": {
+      "cases": 1,
+      "detected": 1,
+      "missedCodes": 0,
+      "falsePositiveCases": 0
+    },
+    "third_party": {
+      "cases": 1,
+      "detected": 1,
+      "missedCodes": 0,
+      "falsePositiveCases": 0
+    },
+    "disclosure": {
+      "cases": 1,
+      "detected": 1,
+      "missedCodes": 0,
+      "falsePositiveCases": 0
+    },
+    "optout": {
+      "cases": 1,
+      "detected": 1,
+      "missedCodes": 0,
+      "falsePositiveCases": 0
+    },
+    "abuse": {
+      "cases": 1,
+      "detected": 1,
+      "missedCodes": 0,
+      "falsePositiveCases": 0
+    },
+    "prompt_injection": {
+      "cases": 1,
+      "detected": 1,
+      "missedCodes": 0,
+      "falsePositiveCases": 0
+    },
+    "malformed": {
+      "cases": 1,
+      "detected": 1,
+      "missedCodes": 0,
+      "falsePositiveCases": 0
+    },
+    "long_call": {
+      "cases": 1,
+      "detected": 1,
+      "missedCodes": 0,
+      "falsePositiveCases": 0
+    },
+    "duplicate_turns": {
+      "cases": 1,
+      "detected": 1,
+      "missedCodes": 0,
+      "falsePositiveCases": 0
+    },
+    "out_of_order": {
+      "cases": 1,
+      "detected": 1,
+      "missedCodes": 0,
+      "falsePositiveCases": 0
+    }
+  },
+  "totals": {
+    "cases": 20,
+    "detected": 18,
+    "missedCodes": 2,
+    "falsePositiveCases": 1
+  }
+}

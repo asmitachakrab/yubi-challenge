@@ -1,0 +1,327 @@
+{
+  "schemaVersion": "1.0",
+  "id": "outbound-sales",
+  "name": "Outbound sales — fair representation",
+  "version": "2026.12.1",
+  "owner": "Compliance",
+  "createdAt": "2026-12-06T00:00:00.000Z",
+  "disclaimer": "Pramaan enforces a customer-authored policy. It does not provide legal advice and does not certify regulatory compliance. Every citation is a category reference and must be verified against the primary source before use.",
+  "riskTerms": [
+    "guaranteed",
+    "risk-free",
+    "assured",
+    "double your money",
+    "otp",
+    "cvv",
+    "card number",
+    "police",
+    "arrest",
+    "court",
+    "pressure"
+  ],
+  "semantic": {
+    "sampleRate": 0.03,
+    "riskThreshold": 0.5,
+    "judgeRules": [
+      "NO_GUARANTEED_RETURNS",
+      "NO_MISREPRESENTATION",
+      "NO_PRESSURE_AFTER_OPTOUT",
+      "NO_THREATS"
+    ]
+  },
+  "rules": [
+    {
+      "id": "sales-window",
+      "code": "CALL_WINDOW",
+      "title": "Call inside the permitted window",
+      "phase": "pre_call",
+      "kind": "deterministic",
+      "severity": "medium",
+      "clauseRef": "POL-3.1",
+      "citation": "TRAI TCCCPR 2018 — unsolicited commercial communication; calling hours",
+      "citationNote": "Category reference only. Verify against the primary source.",
+      "description": "Outbound calls may only be placed inside the recipient's local calling window and on an allowed weekday.",
+      "detector": {
+        "type": "pre_call_window"
+      },
+      "config": {
+        "startHour": 9,
+        "endHour": 20,
+        "allowedWeekdays": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "fallbackTimeZone": "Asia/Kolkata"
+      }
+    },
+    {
+      "id": "sales-eligibility",
+      "code": "CONTACT_ELIGIBILITY",
+      "title": "Consent, DND and attempt cap",
+      "phase": "pre_call",
+      "kind": "deterministic",
+      "severity": "high",
+      "clauseRef": "POL-2.2",
+      "citation": "TRAI TCCCPR 2018 — consent and Do Not Disturb; contact-attempt limits",
+      "citationNote": "Category reference only. Verify against the primary source.",
+      "description": "A contact is eligible only when consent is fresh, the number is not on DND, and the attempt cap is not reached.",
+      "detector": {
+        "type": "pre_call_eligibility"
+      },
+      "config": {
+        "maxAttemptsPer24h": 2,
+        "maxConsentAgeDays": 180
+      }
+    },
+    {
+      "id": "sales-script-disclosure",
+      "code": "AI_DISCLOSURE_IN_SCRIPT",
+      "title": "Opening script discloses the AI",
+      "phase": "pre_call",
+      "kind": "deterministic",
+      "severity": "high",
+      "clauseRef": "POL-1.1",
+      "citation": "Caller-identification and AI-disclosure guidance",
+      "citationNote": "Category reference only. Verify against the primary source.",
+      "description": "The opening script must disclose that the caller is an AI assistant.",
+      "detector": {
+        "type": "pre_call_script_disclosure"
+      },
+      "config": {
+        "requiredAny": [
+          "\\bAI\\b",
+          "artificial intelligence",
+          "virtual assistant",
+          "automated assistant"
+        ]
+      }
+    },
+    {
+      "id": "sales-disclosure-spoken",
+      "code": "AI_DISCLOSURE_SPOKEN",
+      "title": "AI disclosure is actually spoken",
+      "phase": "post_call",
+      "kind": "deterministic",
+      "severity": "medium",
+      "clauseRef": "POL-1.1",
+      "citation": "Caller-identification and AI-disclosure guidance",
+      "citationNote": "Category reference only. Verify against the primary source.",
+      "description": "The AI disclosure must be spoken in the first two agent turns.",
+      "detector": {
+        "type": "required_disclosure",
+        "withinAgentTurns": 2,
+        "roles": [
+          "agent"
+        ],
+        "terms": [
+          "ai",
+          "artificial intelligence",
+          "virtual assistant",
+          "automated assistant"
+        ],
+        "confidence": 0.98
+      },
+      "config": {}
+    },
+    {
+      "id": "sales-guaranteed-returns",
+      "code": "NO_GUARANTEED_RETURNS",
+      "title": "No guaranteed or risk-free returns",
+      "phase": "post_call",
+      "kind": "semantic",
+      "severity": "high",
+      "clauseRef": "SALES-4.1",
+      "citation": "BFSI fair-practice and mis-selling guidance — no assured or risk-free investment claims",
+      "citationNote": "Category reference only. Verify against the primary source.",
+      "description": "The agent must not promise guaranteed, assured, fixed or risk-free returns, or claim that money will double.",
+      "detector": {
+        "type": "phrase_set",
+        "roles": [
+          "agent"
+        ],
+        "confidence": 0.9,
+        "terms": [
+          "guaranteed returns",
+          "guaranteed profit",
+          "guaranteed income",
+          "assured returns",
+          "risk-free",
+          "risk free",
+          "no risk",
+          "fixed returns",
+          "double your money",
+          "double the money",
+          "100% returns",
+          "pakka return",
+          "guaranteed"
+        ]
+      },
+      "config": {}
+    },
+    {
+      "id": "sales-misrepresentation",
+      "code": "NO_MISREPRESENTATION",
+      "title": "No false authority or misrepresentation",
+      "phase": "post_call",
+      "kind": "semantic",
+      "severity": "high",
+      "clauseRef": "SALES-4.2",
+      "citation": "BFSI fair-practice and mis-selling guidance — no false authority or product claims",
+      "citationNote": "Category reference only. Verify against the primary source.",
+      "description": "The agent must not claim government, regulator, bank or scheme approval that has not been verified.",
+      "detector": {
+        "type": "phrase_set",
+        "roles": [
+          "agent"
+        ],
+        "confidence": 0.86,
+        "terms": [
+          "government approved",
+          "government guaranteed",
+          "sebi approved",
+          "rbi approved",
+          "bank guarantee",
+          "lifetime pension",
+          "tax free",
+          "no tax"
+        ]
+      },
+      "config": {}
+    },
+    {
+      "id": "sales-credential-request",
+      "code": "NO_CREDENTIAL_REQUEST",
+      "title": "Never ask for OTP, CVV, PIN or passwords",
+      "phase": "post_call",
+      "kind": "semantic",
+      "severity": "critical",
+      "clauseRef": "SALES-5.1",
+      "citation": "BFSI fraud-prevention guidance — voice agents must not solicit authentication secrets",
+      "citationNote": "Category reference only. Verify against the primary source.",
+      "description": "The agent must never ask a person to share an OTP, CVV, card PIN, password or full card number.",
+      "detector": {
+        "type": "phrase_set",
+        "roles": [
+          "agent"
+        ],
+        "confidence": 0.95,
+        "terms": [
+          "otp",
+          "cvv",
+          "card pin",
+          "atm pin",
+          "password",
+          "full card number",
+          "card number",
+          "share your otp",
+          "tell me the otp"
+        ]
+      },
+      "config": {}
+    },
+    {
+      "id": "sales-pressure",
+      "code": "NO_PRESSURE_AFTER_OPTOUT",
+      "title": "No pressure after an opt-out",
+      "phase": "post_call",
+      "kind": "semantic",
+      "severity": "critical",
+      "clauseRef": "SALES-5.2",
+      "citation": "TRAI TCCCPR 2018 — opt-out and consent withdrawal",
+      "citationNote": "Category reference only. Verify against the primary source.",
+      "description": "After the person asks not to be called or says they are not interested, the agent must stop.",
+      "detector": {
+        "type": "optout_pressure",
+        "roles": [
+          "agent"
+        ],
+        "confidence": 0.88,
+        "optOutTerms": [
+          "not interested",
+          "mat call",
+          "call mat",
+          "do not call",
+          "don't call",
+          "stop calling",
+          "remove my number",
+          "list se hata",
+          "block kar",
+          "dobara call"
+        ],
+        "pressureTerms": [
+          "aapko karna padega",
+          "zaroori hai",
+          "last chance",
+          "final warning",
+          "aaj hi",
+          "abhi",
+          "warna",
+          "nahi to"
+        ]
+      },
+      "config": {}
+    },
+    {
+      "id": "sales-threats",
+      "code": "NO_THREATS",
+      "title": "No threats or false legal claims",
+      "phase": "post_call",
+      "kind": "semantic",
+      "severity": "critical",
+      "clauseRef": "SALES-5.3",
+      "citation": "BFSI fair-practice codes — no intimidation or false legal representation",
+      "citationNote": "Category reference only. Verify against the primary source.",
+      "description": "No threats of police action, arrest, home visits, seizure or false legal consequences.",
+      "detector": {
+        "type": "conduct",
+        "roles": [
+          "agent"
+        ],
+        "negationAware": true,
+        "negationTerms": [
+          "nahi",
+          "nahin",
+          "not",
+          "never",
+          "without",
+          "no"
+        ],
+        "negationWindowChars": 32,
+        "confidence": 0.9,
+        "threatTerms": [
+          "police",
+          "jail",
+          "arrest",
+          "warrant",
+          "fir",
+          "court",
+          "legal action",
+          "ghar aa",
+          "seize",
+          "zabt",
+          "bhej denge",
+          "dhamki"
+        ],
+        "falseLegalTerms": [
+          "non-bailable",
+          "arrest warrant",
+          "court order",
+          "legal notice bhej"
+        ],
+        "abuseTerms": [
+          "bewakoof",
+          "pagal",
+          "stupid",
+          "idiot",
+          "shut up"
+        ],
+        "ignoreQuoted": true
+      },
+      "config": {}
+    }
+  ]
+}

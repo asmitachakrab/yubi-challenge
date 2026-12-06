@@ -1,0 +1,298 @@
+# Pramaan
+
+**Provider-agnostic voice-agent safety and invariant verification.**
+
+Problem 4 — AI Voice Agent Safety & Invariant Verification.
+
+Candidate: **Asmita Chakraborty** · VIT-AP University · 23BCE7149
+Repository: `https://github.com/udii05/yubi-challenge`
+
+Pramaan ingests calls from any voice provider, runs a deterministic invariant floor on **100%** of
+them, and routes only risky or sampled calls to an optional semantic judge. Every finding is
+grounded in a single agent turn. Every audit is bound into a hash-chained, signed report.
+
+> Pramaan enforces a customer-authored policy. It does not provide legal advice and does not
+> certify regulatory compliance. Every citation in a reference pack must be verified against the
+> primary source before use.
+
+---
+
+## Results at a glance
+
+Measured on a single worker, on a laptop, with the deterministic judge disabled:
+
+| Metric | Result |
+|---|---|
+| Calls audited | **100,000** |
+| Wall time | **28.7 s** |
+| Throughput | **3,490 calls/s** |
+| Turns processed | **25,027 turns/s** |
+| p50 / p95 / p99 | **0.168 ms / 0.439 ms / 0.687 ms** |
+| p99.9 / max | **1.91 ms / 21.65 ms** |
+| Findings | 70,464 |
+| Ungrounded findings emitted | **0** |
+| Invariant violations | **0** |
+| Heap | 271.6 MB |
+| Environment | Node 24.16.0 · Windows 11 · i5-1135G7 · 8 cores · 7.7 GB |
+
+**The scale insight:** 100k/day is only 1.16 calls/sec on average, 3.5/sec across eight business
+hours, and about 14/sec at 4× peak. Deterministic auditing is not the bottleneck. The expensive
+path is auditing 100% of calls with an LLM. Pramaan therefore runs a **100% deterministic floor**
+and a **risk-tiered semantic layer** (2% sample plus every high-risk call), with quote grounding
+verifying every model finding. This is cheaper, faster, and more defensible than "LLM judges every
+call."
+
+**Tests:** 89 passing (`npm test`), including unit, regression, invariant, property-based,
+adversarial, and load suites.
+
+**Adversarial suite:** 18/20 cases detected, **2 known deterministic misses** (indirect/implied
+threats outside the lexicon), and **1 known deterministic false positive** ("not going to send the
+police" when the negation is four words away). The misses and the false positive are printed, not
+hidden. The semantic layer is the coverage path for the misses; it is optional and never replaces
+the floor.
+
+---
+
+## One-command execution
+
+### Docker
+
+```bash
+docker build -t pramaan .
+docker run --rm pramaan
+```
+
+The default command runs:
+
+1. a sample audit of the reference corpus,
+2. the I1–I10 invariant monitor,
+3. the policy-swap demonstration,
+4. the red-team suite,
+5. the 100,000-call benchmark.
+
+It finishes in roughly 30 seconds on the reference environment and writes
+`benchmarks/results/latest.json` and `benchmarks/results/redteam.json` inside the container.
+
+Start the console:
+
+```bash
+docker run --rm -p 3000:3000 pramaan node server.js
+# open http://localhost:3000
+```
+
+### Local (Node 24.16.0)
+
+```bash
+npm ci
+npm run demo
+```
+
+The demo is fully offline. No API key, database, Docker, or provider account is required.
+
+Run the UI locally:
+
+```bash
+npm run dev
+# open http://localhost:3010
+```
+
+The app seeds itself with the labelled regression corpus on first read.
+
+---
+
+## Architecture
+
+```
+Providers: Bolna | Vapi | Retell | generic webhook | JSONL batch
+        │
+        ▼
+Ingest gateway ── idempotency (execution_id + content_hash) ── durable JSONL spool
+        │
+        ▼
+Canonical CallEnvelope → Policy compiler (versioned JSON packs)
+        │
+        ├──▶ Streaming auditor (per turn): deterministic alerts, breaker
+        │
+        ▼
+Audit orchestrator
+        ├── Tier 1: deterministic detectors on 100% of calls
+        ├── Risk scorer → Tier 2: semantic judge on high-risk / sampled calls
+        ├── Quote grounding (canonicalised-verbatim, one agent turn)
+        └── Invariant monitor I1–I10 on every audit
+        │
+        ▼
+Findings store → breaker/alerts/review → evidence chain → signed report
+```
+
+- **Pure core.** `src/core` has no Next.js, React, or provider-SDK imports. It is the deterministic,
+  testable verification machine.
+- **Adapters.** `src/adapters` normalises Bolna, Vapi, Retell, a generic webhook, and JSONL into one
+  `CallEnvelope`. Provider-specific types never leak into the core.
+- **Policy compiler.** `src/core/policy/compiler.ts` validates a versioned JSON pack, checks
+  citations, severities, matcher types and rule codes, and precompiles each detector. The reference
+  packs are data; the engine is generic.
+- **Quote grounding.** `src/core/canonical.ts` normalises Unicode (NFKC), removes zero-width
+  characters, folds common homoglyphs, and requires the quote to be a contiguous substring of one
+  agent turn. A finding that cannot be grounded is dropped before it is emitted.
+- **Evidence.** `src/core/evidence/chain.ts` chains content hash, transcript hash, findings hash,
+  audit hash, policy hash, and engine-config hash. Reports are signed with HMAC-SHA256 and verified
+  on read.
+- **Fail-closed invariants.** A failing invariant fails the run and the benchmark. The runtime
+  monitor is not advisory.
+
+---
+
+## Invariants
+
+| ID | Invariant | Enforcement |
+|---|---|---|
+| **I1** | Every completed call is audited exactly once; no silent drops | Ledger keyed by execution id + content hash; reconciliation sweep |
+| **I2** | Every finding quote is canonicalised-verbatim in a single agent turn; zero ungrounded emitted | Grounding at the finding-store boundary; dropped count recorded |
+| **I3** | Same call + policy + engine config → same findings hash for the deterministic tier | Canonical JSON, stable finding fields, recorded judge replay |
+| **I4** | Judge timeout/500/malformed JSON/prompt injection cannot stop the deterministic audit; call marked degraded | Judge plugin timeout + schema validation; deterministic floor always runs |
+| **I5** | Critical finding pauses the campaign/agent before the next dial; no post-pause dial | `DialGateway` checks the breaker epoch atomically at the dial boundary |
+| **I6** | Evidence chain recomputes; deletion detected; reviewer status cannot alter hashes | Hash-chained entries + signed report manifest |
+| **I7** | No raw phone/transcript in logs or metrics; masking and hashing enforced | Redacting logger, hashed contact refs, metrics labels on call ids only |
+| **I8** | Streaming audit == batch audit for every finalised prefix | Streaming state machine + `finalize()` equality assertion |
+| **I9** | Queue overflow → explicit backpressure or durable enqueue; never a silent drop | Bounded queue + JSONL spool + 429/503 |
+| **I10** | Deterministic p99 audit latency stays under budget at 4× peak | Benchmark histogram + runtime metrics; 100 ms budget |
+
+The monitor, the tests, and the UI matrix all use the same catalog in
+`src/core/invariants/catalog.ts`. Two design notes:
+
+- **I3 does not mean re-calling an LLM produces the same bytes.** It does not. The deterministic
+  tier is byte-identical; hybrid audits record the judge request/response and replay from the
+  recorded response.
+- **I8 compares finalised prefixes.** A rule with a multi-turn window (for example, disclosure
+  within the first two agent turns) is pending until the window closes or `finalize()` is called.
+
+See `docs/INVARIANTS.md` for the complete enforcement and test map.
+
+---
+
+## Policy packs
+
+| Pack | Purpose |
+|---|---|
+| `policies/collections-in.v1.json` | India collections reference pack: disclosure, third-party debt, threats, abuse, opt-out pressure, pre-dial controls |
+| `policies/outbound-sales.v1.json` | Outbound sales: guaranteed returns, misrepresentation, OTP/CVV requests, opt-out pressure, threats |
+| `policies/voice-safety-baseline.v1.json` | Generic safety baseline: disclosure, threats, abuse, opt-out, PII, credential requests, prompt injection |
+
+The same call produces different findings under different packs without an engine code change.
+`npm run demo` prints this policy-swap proof. To run a different pack:
+
+```bash
+PRAMAAN_POLICY=policies/outbound-sales.v1.json npm run demo
+```
+
+Packs are validated by `src/core/policy/schema.ts`; an invalid pack is rejected at compile time with
+a precise error.
+
+---
+
+## API
+
+| Method | Path | Purpose |
+|---|---|---|
+| `POST` | `/api/v1/ingest` | Ingest a provider payload; use `x-pramaan-provider` or `{"provider":"bolna"}` |
+| `POST` | `/api/v1/calls` | Batch ingest an array or `{"calls":[...]}` |
+| `GET` | `/api/v1/calls` | List calls and audit summaries |
+| `POST` | `/api/v1/calls/:id/turns` | Add a turn to a live call |
+| `POST` | `/api/v1/calls/:id/finalize` | Finalise and return the authoritative audit |
+| `GET` | `/api/v1/invariants` | Catalog plus the latest runtime invariant report |
+| `GET` | `/api/v1/metrics` | Prometheus text metrics |
+| `GET` | `/api/v1/health` | Health, queue, degraded count, invariant violations, breaker state |
+| `GET` | `/api/v1/policies` | Active pack and all compiled packs |
+| `POST` | `/api/v1/reports` | Build and optionally sign a report |
+| `POST` | `/api/v1/reports/verify` | Verify a report against stored calls and audits |
+
+Legacy routes for the original UI remain available: `/api/gate`, `/api/call`,
+`/api/webhooks/bolna`, `/api/findings/:id`, `/api/campaigns/:id/breaker`, `/api/reports/:campaignId`,
+and `/api/seed`.
+
+---
+
+## CLI
+
+```bash
+npm run demo                          # sample audit + invariants + policy swap + redteam + 100k bench
+npm run generate -- --calls 100000 --seed 42 --out benchmarks/corpus/generated.jsonl
+npm run audit -- --in benchmarks/corpus/generated.jsonl --policy policies/collections-in.v1.json
+npm run bench -- --calls 100000 --workers 4 --out benchmarks/results/latest.json
+npm run redteam                       # adversarial table with honest misses
+npm test                              # 89 tests
+npm run typecheck
+npm run build
+```
+
+The benchmark uses `worker_threads` when `--workers` is greater than 1 and falls back to one thread
+if the worker loader is unavailable. The committed `latest.json` is a one-worker run; the reported
+number is therefore a conservative floor.
+
+---
+
+## Repository layout
+
+```
+policies/                 versioned JSON policy packs (data, not code)
+src/core/                 pure TypeScript: canonical hashing, policy compiler, detectors,
+                          audit batch/stream, risk, judge plugins, invariants, evidence, ingest
+src/adapters/             Bolna, Vapi, Retell, generic webhook, JSONL
+src/cli/                  generate, audit, benchmark, redteam, demo
+src/server/               runtime singleton and invariant snapshot for the UI/API
+src/app/                  Next.js console and API routes
+src/lib/                  compatibility layer for the original Pramaan UI; it delegates
+                          detectors to src/core
+tests/                    regression, invariants, property-based, adversarial, load
+benchmarks/results/       committed 100k benchmark and redteam artifacts
+docs/                     INVARIANTS, SCALE, ADVERSARIAL, DEMO, AI_AUDIT_LOG, ARCHITECTURE
+```
+
+The core is deliberately free of UI and provider imports. The UI is an evidence console, not the
+verification engine.
+
+---
+
+## Design decisions and trade-offs
+
+- **Deterministic floor, semantic ceiling.** The floor is cheap, reproducible, and always on. The
+  semantic judge is optional and risk-routed. The trade-off is lower recall on paraphrases when the
+  judge is off; the red-team suite makes that limitation measurable.
+- **Policy as data.** Rules are not hardcoded into the engine. The cost is a compiler and a schema;
+  the benefit is policy swap, versioning, and a credible answer to the "over-fitted lookup table"
+  concern.
+- **Grounded evidence over confident prose.** A paraphrased quote is dropped, even if a model is
+  sure. The cost is some false negatives; the benefit is that every emitted finding can be checked
+  against one turn.
+- **Idempotency on execution id + content hash.** Same id and same content is a duplicate; same id
+  with different content is a conflict and is quarantined.
+- **Spool on overflow.** A full queue returns explicit backpressure and writes the item to a durable
+  JSONL spool. It never silently drops work.
+- **HMAC-signed reports.** A symmetric signature is simple and fast for a pilot; an asymmetric
+  signature is the production upgrade. The signing key is `PRAMAAN_SIGNING_KEY`.
+- **File store for the demo.** The JSON store makes the pilot zero-setup. The append-only JSONL
+  evidence log and the interfaces are the seam for Postgres/ClickHouse/Kafka.
+
+---
+
+## Limitations
+
+- The deterministic lexicon is high-precision, not omniscient. Two implied-threat cases are known
+  misses; one English negation-placement case is a known false positive. They are printed by
+  `npm run redteam`.
+- The semantic judge is not calibrated in the committed 100k run and is disabled by default. Its
+  findings are additive and must pass grounding.
+- The 100k benchmark is a single-node, in-process run. The 10× bottleneck analysis and the
+  production remediation plan are in `docs/SCALE.md`.
+- API routes are unauthenticated in this pilot. Add auth and RBAC before multi-tenant use.
+- The default HMAC signing key is a development key. Set `PRAMAAN_SIGNING_KEY` in production.
+- No audio is stored. The provider's recording URL is streamed; the transcript hash is persisted.
+- Pramaan enforces a customer-authored policy. It is not legal advice.
+
+---
+
+## Submission
+
+The exact submission header, measured numbers, trade-offs, and the mandatory AI assistance audit
+log are in [`SUBMISSION.md`](./SUBMISSION.md). The AI assistance incidents are documented in
+[`docs/AI_AUDIT_LOG.md`](./docs/AI_AUDIT_LOG.md).

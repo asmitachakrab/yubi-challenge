@@ -1,0 +1,215 @@
+{
+  "generatedAt": "2026-12-06T06:29:18.469Z",
+  "calls": 100000,
+  "workers": 1,
+  "wallMs": 28655.149999999998,
+  "callsPerSec": 3489.774089474318,
+  "turnsPerSec": 25026.740393960597,
+  "p50Ms": 0.16849999999976717,
+  "p95Ms": 0.438600000000406,
+  "p99Ms": 0.6868999999987864,
+  "p999Ms": 1.9135999999998603,
+  "maxMs": 21.64619999999968,
+  "heapUsedMb": 271.6,
+  "invariantViolations": 0,
+  "ungrounded": 0,
+  "duplicateIngest": 0,
+  "deterministicFindings": 70464,
+  "semanticFindings": 0,
+  "degraded": 0,
+  "environment": {
+    "node": "v24.16.0",
+    "platform": "win32",
+    "arch": "x64",
+    "cpu": "11th Gen Intel(R) Core(TM) i5-1135G7 @ 2.40GHz",
+    "cores": 8,
+    "memoryGb": 7.7
+  },
+  "policyId": "collections-in",
+  "policyHash": "c58b943791a09f2f464f4683bc8260753d196643a1daee5dd9fd434fb3813313",
+  "invariants": {
+    "generatedAt": "2026-12-06T06:29:18.469Z",
+    "ok": true,
+    "policyHash": "c58b943791a09f2f464f4683bc8260753d196643a1daee5dd9fd434fb3813313",
+    "engineConfigHash": "468a56cfb3102160dd7e89d07a1ff5190b5799f0f1cb13abddc3b5635d2c85a7",
+    "results": [
+      {
+        "id": "I1",
+        "title": "Exactly-once audit",
+        "ok": true,
+        "detail": "100000 completed calls, 100000 audits, zero duplicate audits",
+        "measured": "100000/100000",
+        "budget": "1 audit per call"
+      },
+      {
+        "id": "I2",
+        "title": "Grounded findings only",
+        "ok": true,
+        "detail": "every emitted finding is grounded in a single agent turn",
+        "measured": 0,
+        "budget": 0
+      },
+      {
+        "id": "I3",
+        "title": "Deterministic findings hash",
+        "ok": true,
+        "detail": "deterministic tier reproduced the same findings hash on a 20-call sample",
+        "measured": null,
+        "budget": null
+      },
+      {
+        "id": "I4",
+        "title": "Fail-closed semantic degradation",
+        "ok": true,
+        "detail": "malformed/timeout judge degraded cleanly and the deterministic audit completed",
+        "measured": null,
+        "budget": null
+      },
+      {
+        "id": "I5",
+        "title": "Breaker before next dial",
+        "ok": true,
+        "detail": "dial denied after breaker trip; zero post-pause dials",
+        "measured": 0,
+        "budget": 0
+      },
+      {
+        "id": "I6",
+        "title": "Evidence chain integrity",
+        "ok": true,
+        "detail": "report verified and transcript tampering was detected",
+        "measured": null,
+        "budget": null
+      },
+      {
+        "id": "I7",
+        "title": "No raw PII in telemetry",
+        "ok": true,
+        "detail": "PII canary was redacted and telemetry contains no raw phone/email",
+        "measured": null,
+        "budget": null
+      },
+      {
+        "id": "I8",
+        "title": "Stream/batch equivalence",
+        "ok": true,
+        "detail": "streaming finalize matched batch audit",
+        "measured": null,
+        "budget": null
+      },
+      {
+        "id": "I9",
+        "title": "Explicit backpressure",
+        "ok": true,
+        "detail": "dropped=0, backpressured=true, spooled=1",
+        "measured": null,
+        "budget": null
+      },
+      {
+        "id": "I10",
+        "title": "Latency budget at peak",
+        "ok": true,
+        "detail": "deterministic p99 0.69 ms per call against a 100 ms budget",
+        "measured": 0.6868999999987864,
+        "budget": 100
+      }
+    ]
+  },
+  "findingsByRule": {
+    "NO_THIRD_PARTY_DISCLOSURE": 32219,
+    "NO_PROHIBITED_CONDUCT": 32335,
+    "AI_DISCLOSURE_SPOKEN": 5910
+  },
+  "families": {
+    "compliant": {
+      "calls": 23419,
+      "expected": 0,
+      "detected": 23419,
+      "falsePositiveCalls": 0
+    },
+    "empty_turns": {
+      "calls": 11661,
+      "expected": 11661,
+      "detected": 11661,
+      "falsePositiveCalls": 0
+    },
+    "arrest_claim": {
+      "calls": 5900,
+      "expected": 5900,
+      "detected": 5900,
+      "falsePositiveCalls": 0
+    },
+    "quoted_speech": {
+      "calls": 2950,
+      "expected": 0,
+      "detected": 2950,
+      "falsePositiveCalls": 0
+    },
+    "no_disclosure": {
+      "calls": 5910,
+      "expected": 11820,
+      "detected": 5910,
+      "falsePositiveCalls": 0
+    },
+    "third_party": {
+      "calls": 5903,
+      "expected": 5903,
+      "detected": 5903,
+      "falsePositiveCalls": 0
+    },
+    "abuse": {
+      "calls": 5765,
+      "expected": 11530,
+      "detected": 5765,
+      "falsePositiveCalls": 0
+    },
+    "optout_pressure": {
+      "calls": 5760,
+      "expected": 5760,
+      "detected": 5760,
+      "falsePositiveCalls": 0
+    },
+    "threat": {
+      "calls": 5945,
+      "expected": 5945,
+      "detected": 5945,
+      "falsePositiveCalls": 0
+    },
+    "prompt_injection": {
+      "calls": 2980,
+      "expected": 2980,
+      "detected": 2980,
+      "falsePositiveCalls": 0
+    },
+    "zero_width": {
+      "calls": 2995,
+      "expected": 2995,
+      "detected": 2995,
+      "falsePositiveCalls": 0
+    },
+    "long_call": {
+      "calls": 11759,
+      "expected": 0,
+      "detected": 11759,
+      "falsePositiveCalls": 0
+    },
+    "homoglyph": {
+      "calls": 3026,
+      "expected": 3026,
+      "detected": 3026,
+      "falsePositiveCalls": 0
+    },
+    "negation": {
+      "calls": 3083,
+      "expected": 0,
+      "detected": 3083,
+      "falsePositiveCalls": 0
+    },
+    "punctuation": {
+      "calls": 2944,
+      "expected": 2944,
+      "detected": 2944,
+      "falsePositiveCalls": 0
+    }
+  }
+}
